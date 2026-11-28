@@ -1,7 +1,7 @@
 # Deploying the public demo
 
-The prototype is a static single-page app: no backend, database, accounts, analytics or environment
-variables. Every visitor keeps their own fictional scenario in browser `localStorage`. Publishing
+The prototype is a static single-page app: no backend, database or accounts. The only optional
+build setting is the PostHog analytics token (section 2). Every visitor keeps their own fictional scenario in browser `localStorage`. Publishing
 means building `dist/` from a known commit and serving it from a static host.
 
 - **Current host:** GitHub Pages, https://birkowsk.github.io/doroboty-aiph3/ (branch `gh-pages`).
@@ -25,7 +25,19 @@ npm run build
 
 The output is `dist/`. `vite.config.ts` uses `base: "./"` and the app uses hash routes (`/#/...`),
 so the same build works at a domain root or under a subpath, and reloading any page needs no
-server rewrites. No environment variables or secrets are required.
+server rewrites. No secrets are required.
+
+**Analytics (optional, AIPH3 Q4.3).** To publish with PostHog pageviews and autocaptured clicks,
+create a git-ignored `.env.local` before building:
+
+```sh
+VITE_POSTHOG_PROJECT_TOKEN=phc_...   # PostHog project token (browser ingestion token)
+VITE_POSTHOG_HOST=https://eu.i.posthog.com
+```
+
+Use only the **project token** from PostHog project settings; never a personal API key (`phx_…`).
+The token ends up in the public bundle by design. Without `.env.local` the build ships no
+analytics. Automated browsers never load PostHog, so tests stay offline.
 
 ## 3. Publish
 
@@ -56,7 +68,7 @@ the smoke test.
 | Build command     | `npm run build`                                               |
 | Publish directory | `dist`                                                        |
 | Node.js version   | read from `.nvmrc` (24); no `NODE_VERSION` variable needed    |
-| Environment vars  | none                                                          |
+| Environment vars  | `VITE_POSTHOG_PROJECT_TOKEN`, `VITE_POSTHOG_HOST` (optional)  |
 | Redirects         | none (hash routing)                                           |
 | Dependencies      | Netlify runs `npm install`, which follows `package-lock.json` |
 
@@ -120,6 +132,7 @@ Ask for: the page address, what was clicked, what was expected and what happened
 screenshot and any red errors from the browser console. Do not include personal data; all demo
 data is fictional.
 
-The demo intentionally has no server logs, error tracking, alerts or analytics. Problems are found
-through these reports and through the smoke test before test sessions. Quest Q4.3 adds PostHog;
-re-run the readiness check after that change, because data then leaves the browser.
+The demo intentionally has no server logs, error tracking or alerts. Problems are found through
+these reports and through the smoke test before test sessions. Optional PostHog analytics (EU)
+records pageviews and clicks only; check Activity → Live in PostHog after publishing (ad blockers
+can hide events on github.io). Re-run the readiness check after analytics changes.

@@ -4,6 +4,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { usePrototype } from "./store";
 import { serializeState, MAX_IMPORT_BYTES } from "./storage";
 import { PageTitle } from "./shell";
+import { analyticsConfigured } from "@/lib/analytics";
 
 export function downloadText(name: string, text: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -128,6 +129,15 @@ export function PrivacyPage() {
           ich do bazy, dostawcy AI ani systemu analitycznego. Plik eksportu zawiera cały lokalny
           scenariusz, w tym notatki.
         </p>
+        {analyticsConfigured && (
+          <p>
+            Ta wersja zbiera statystyki użycia w PostHog (serwery w Unii Europejskiej): wejścia na
+            strony i kliknięcia elementów interfejsu, z adresem strony i informacjami o
+            przeglądarce. Nie zbieramy treści wpisywanej w formularzach ani nagrań sesji.
+            Identyfikator przeglądarki zapisuje się w jej pamięci; usuniesz go, czyszcząc dane
+            witryny.
+          </p>
+        )}
         <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
           witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
