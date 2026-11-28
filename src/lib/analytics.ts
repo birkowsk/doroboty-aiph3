@@ -20,7 +20,10 @@ export async function initAnalytics(): Promise<boolean> {
     api_host: host,
     defaults: "2026-08-30",
     autocapture: true,
-    capture_pageview: "history_change",
+    // Routes live after "#" (HashRouter). Defaults since 2026-06-25 strip and ignore URL hashes,
+    // which would collapse every screen into one URL; hashes here hold only fictional route IDs.
+    capture_pageview: { path: true, search: true, hash: true },
+    disable_capture_url_hashes: false,
     disable_session_recording: true,
     persistence: "localStorage",
   });

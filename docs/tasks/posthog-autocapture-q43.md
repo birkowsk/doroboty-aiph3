@@ -22,7 +22,10 @@ See a fresh pageview and an autocaptured click from the production address
   without it ship no analytics. A personal API key (`phx_…`) must never be used.
 - `posthog-js` is loaded with a dynamic import only when a token is configured and the browser is
   not automated (`navigator.webdriver`), so tests and CI keep making no external requests.
-- SPA pageviews on hash route changes (`capture_pageview: "history_change"`); persistence in
+- SPA pageviews on hash route changes: `capture_pageview: { path, search, hash }` and
+  `disable_capture_url_hashes: false`. Found 2026-11-28 after the first deploy: `"history_change"`
+  plus `defaults: "2026-08-30"` (which strips hashes) logged only the first pageview per load and
+  collapsed all screens into one URL. Persistence in
   `localStorage` (no cookies); form values are not captured by autocapture.
 - The privacy page states what is collected when analytics is configured.
 
